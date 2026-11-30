@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Farmers' Produce Marketplace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand" onclick="switchView('marketplace')">
+        <svg class="brand-logo" width="34" height="34" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="36" height="36" rx="8" fill="#1B4332"/>
+          <path d="M18 27V15" stroke="#D8F3DC" stroke-width="2" stroke-linecap="round"/>
+          <path d="M18 19C18 14.5 22 11 26.5 11C26.5 15.5 23 19 18 19Z" fill="#95D5B2"/>
+          <path d="M18 22C18 17.5 14 14 9.5 14C9.5 18.5 13 22 18 22Z" fill="#52B788"/>
+          <path d="M11 27H25" stroke="#D8F3DC" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        <div>
+          <div class="brand-title">Local Farmers' Marketplace</div>
+          <div class="brand-sub">Direct Farm-to-Buyer Ledger · Odisha</div>
+        </div>
+      </div>
+
+      <nav class="nav-links" id="navLinks">
+        <button class="nav-btn active" data-view="marketplace" onclick="switchView('marketplace')">Marketplace</button>
+        <button class="nav-btn hidden" id="navBuyerOrders" data-view="buyer-orders" onclick="switchView('buyer-orders')">My Orders</button>
+        <button class="nav-btn hidden" id="navFarmerDash" data-view="farmer-dash" onclick="switchView('farmer-dash')">Farm Dashboard</button>
+        <button class="nav-btn hidden" id="navAdminReports" data-view="admin-reports" onclick="switchView('admin-reports')">DBMS Reports</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <button class="btn btn-outline hidden" id="cartBtn" onclick="toggleCart(true)">
+          Cart (<span id="cartCount">0</span>)
+        </button>
+        <div id="authArea">
+          <button class="btn btn-primary" onclick="openAuthModal()">Sign In</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- MARKETPLACE VIEW -->
+    <section id="view-marketplace" class="view-section">
+      <div class="hero-strip">
+        <div>
+          <h1>Fresh Produce, Direct from Local Farms</h1>
+          <p class="muted">Zero middlemen. Every listing, order, and payment is backed by <code>farmers_db</code>.</p>
+        </div>
+        <div class="hero-stats" id="marketplaceStats"></div>
+      </div>
+
+      <div class="filter-bar">
+        <input type="text" id="searchInput" class="input" placeholder="Search produce, farmer, or village..." oninput="loadMarketplace()" />
+        <select id="categoryFilter" class="input" onchange="loadMarketplace()">
+          <option value="">All Categories</option>
+        </select>
+        <select id="districtFilter" class="input" onchange="loadMarketplace()">
+          <option value="">All Districts</option>
+        </select>
+        <select id="sortFilter" class="input" onchange="loadMarketplace()">
+          <option value="price_asc">Price: Low to High</option>
+          <option value="price_desc">Price: High to Low</option>
+          <option value="rating_desc">Highest Rated</option>
+          <option value="harvest_desc">Newest Harvest</option>
+        </select>
+        <label class="checkbox-label">
+          <input type="checkbox" id="organicFilter" onchange="loadMarketplace()" />
+          <span>Organic only</span>
+        </label>
+      </div>
+
+      <div id="marketplaceGrid" class="produce-grid"></div>
+    </section>
+
+    <!-- BUYER ORDERS VIEW -->
+    <section id="view-buyer-orders" class="view-section hidden">
+      <div class="page-header">
+        <div>
+          <h1>My Orders &amp; Payments</h1>
+          <p class="muted">Track order status, settle pending payments, and rate purchased produce.</p>
+        </div>
+      </div>
+      <div id="buyerOrdersList" class="stack"></div>
+    </section>
+
+    <!-- FARMER DASHBOARD VIEW -->
+    <section id="view-farmer-dash" class="view-section hidden">
+      <div class="page-header">
+        <div>
+          <h1>Farm Dashboard</h1>
+          <p class="muted">Manage your produce listings and track earnings from <code>vw_farmer_earnings</code>.</p>
+        </div>
+        <button class="btn btn-primary" onclick="openAddProductModal()">+ List Produce</button>
+      </div>
+
+      <div class="stats-row" id="farmerStats"></div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>My Produce Listings</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Produce</th>
+                <th>Category</th>
+                <th>Price / Unit</th>
+                <th>Available</th>
+                <th>Harvest Date</th>
+                <th>Organic</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="farmerProductsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-header">
+          <h2>Orders Received</h2>
+        </div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead>
+              <tr>
+                <th>Order #</th>
+                <th>Buyer</th>
+                <th>Produce</th>
+                <th>Qty</th>
+                <th>Unit Price</th>
+                <th>Line Total</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="farmerOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ADMIN REPORTS VIEW -->
+    <section id="view-admin-reports" class="view-section hidden">
+      <div class="page-header">
+        <div>
+          <h1>DBMS Reports &amp; Views</h1>
+          <p class="muted">Direct readouts from MySQL/SQLite views, aggregations, and order/payment ledgers.</p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-header"><h2>vw_farmer_earnings</h2></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Farmer</th><th>Village</th><th>District</th><th>Orders</th><th>Total Earned</th></tr></thead>
+              <tbody id="repEarningsBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><h2>vw_product_ratings</h2></div>
+          <div class="table-wrap">
+            <table class="table">
+              <thead><tr><th>Product</th><th>Avg Rating</th><th>Reviews</th></tr></thead>
+              <tbody id="repRatingsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-header"><h2>Organic Supply by District</h2></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>District</th><th>Organic Listings</th><th>Total Stock (Units)</th></tr></thead>
+            <tbody id="repDistrictBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 24px;">
+        <div class="card-header"><h2>All Orders &amp; Payments</h2></div>
+        <div class="table-wrap">
+          <table class="table">
+            <thead><tr><th>Order #</th><th>Buyer</th><th>Amount</th><th>Method</th><th>Payment</th><th>Order Status</th></tr></thead>
+            <tbody id="repOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- CART DRAWER -->
+  <div id="cartDrawer" class="drawer hidden">
+    <div class="drawer-backdrop" onclick="toggleCart(false)"></div>
+    <div class="drawer-panel">
+      <div class="drawer-header">
+        <h2>Your Order</h2>
+        <button class="icon-btn" onclick="toggleCart(false)">&times;</button>
+      </div>
+      <div id="cartItems" class="drawer-body"></div>
+      <div class="drawer-footer">
+        <div class="cart-total-row">
+          <span>Total Amount</span>
+          <strong class="mono" id="cartTotal">₹0.00</strong>
+        </div>
+        <label class="field-label">Payment Method</label>
+        <select id="checkoutMethod" class="input" style="margin-bottom: 12px;">
+          <option value="UPI">UPI</option>
+          <option value="Cash">Cash</option>
+          <option value="Card">Card</option>
+          <option value="Net Banking">Net Banking</option>
+        </select>
+        <button class="btn btn-primary btn-full" onclick="placeOrder()">Place Order (Single Transaction)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AUTH MODAL -->
+  <div id="authModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeAuthModal()"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>Sign In or Register</h2>
+        <button class="icon-btn" onclick="closeAuthModal()">&times;</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" id="tabLogin" onclick="setAuthMode('login')">Sign In</button>
+        <button class="tab" id="tabRegister" onclick="setAuthMode('register')">Register</button>
+      </div>
+
+      <div class="role-pills">
+        <button class="pill active" data-role="buyer" onclick="setAuthRole('buyer')">Buyer</button>
+        <button class="pill" data-role="farmer" onclick="setAuthRole('farmer')">Farmer</button>
+        <button class="pill" data-role="admin" onclick="setAuthRole('admin')">Admin</button>
+      </div>
+
+      <form id="authForm" onsubmit="submitAuth(event)">
+        <div id="authFields"></div>
+        <button type="submit" class="btn btn-primary btn-full" style="margin-top: 12px;" id="authSubmitBtn">Sign In</button>
+      </form>
+
+      <div class="demo-box">
+        <div class="demo-title">Quick Demo Accounts (Appendix C)</div>
+        <div class="demo-actions">
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('buyer', '9111111111')">Green Leaf Restaurant (Buyer)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('farmer', '9000000001')">Ramesh Behera (Farmer)</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('admin', 'admin123')">Admin</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ADD PRODUCT MODAL -->
+  <div id="productModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeProductModal()"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>List New Produce</h2>
+        <button class="icon-btn" onclick="closeProductModal()">&times;</button>
+      </div>
+      <form onsubmit="submitProduct(event)" class="stack-sm">
+        <div>
+          <label class="field-label">Produce Name</label>
+          <input type="text" id="prodName" class="input" required placeholder="e.g. Brinjal" />
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Category</label>
+            <select id="prodCategory" class="input" required></select>
+          </div>
+          <div>
+            <label class="field-label">Unit</label>
+            <input type="text" id="prodUnit" class="input" required value="kg" />
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Price per Unit (₹)</label>
+            <input type="number" step="0.01" min="0.01" id="prodPrice" class="input" required />
+          </div>
+          <div>
+            <label class="field-label">Available Quantity</label>
+            <input type="number" min="0" id="prodQty" class="input" required />
+          </div>
+        </div>
+        <div>
+          <label class="field-label">Harvest Date</label>
+          <input type="date" id="prodDate" class="input" />
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="prodOrganic" />
+          <span>Certified Organic</span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Save Listing</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- REVIEW MODAL -->
+  <div id="reviewModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeReviewModal()"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="reviewModalTitle">Rate Produce</h2>
+        <button class="icon-btn" onclick="closeReviewModal()">&times;</button>
+      </div>
+      <form onsubmit="submitReview(event)" class="stack-sm">
+        <input type="hidden" id="reviewProductId" />
+        <div>
+          <label class="field-label">Rating (1 to 5)</label>
+          <select id="reviewRating" class="input" required>
+            <option value="5">5 — Excellent</option>
+            <option value="4">4 — Good</option>
+            <option value="3">3 — Average</option>
+            <option value="2">2 — Fair</option>
+            <option value="1">1 — Poor</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label">Comment</label>
+          <textarea id="reviewComment" class="input" rows="3" placeholder="Freshness, quality, packaging..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary btn-full">Submit Review</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL & REVIEWS MODAL -->
+  <div id="productDetailModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeProductDetailModal()"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="detailTitle">Produce Details</h2>
+        <button class="icon-btn" onclick="closeProductDetailModal()">&times;</button>
+      </div>
+      <div id="detailBody" class="stack-sm"></div>
+    </div>
+  </div>
+
+  <!-- EDIT PRODUCT MODAL -->
+  <div id="editProductModal" class="modal hidden">
+    <div class="modal-backdrop" onclick="closeEditProductModal()"></div>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="editProdTitle">Edit Listing</h2>
+        <button class="icon-btn" onclick="closeEditProductModal()">&times;</button>
+      </div>
+      <form onsubmit="submitEditProduct(event)" class="stack-sm">
+        <input type="hidden" id="editProdId" />
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Price per Unit (₹)</label>
+            <input type="number" step="0.01" min="0.01" id="editProdPrice" class="input" required />
+          </div>
+          <div>
+            <label class="field-label">Available Quantity</label>
+            <input type="number" min="0" id="editProdQty" class="input" required />
+          </div>
+        </div>
+        <label class="checkbox-label">
+          <input type="checkbox" id="editProdOrganic" />
+          <span>Certified Organic</span>
+        </label>
+        <button type="submit" class="btn btn-primary btn-full">Update Listing</button>
+      </form>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span>Local Farmers' Produce Marketplace · <code>farmers_db</code></span>
+      <span class="muted">NIST University · DBMS Mini-Project · Section AI/ML-B</span>
+    </div>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
