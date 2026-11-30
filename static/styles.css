@@ -254,6 +254,62 @@ code {
   color: var(--muted);
 }
 
+/* Meadow Rise Landing Hero & Ground */
+.meadow-hero {
+  position: relative;
+  min-height: 360px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 20px 80px;
+  background: linear-gradient(180deg, #f4f4ef 0%, #e9ece3 100%);
+}
+
+.meadow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.meadow-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+
+.meadow-h {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: #11140d;
+  margin-bottom: 14px;
+}
+
+.meadow-serif {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.meadow-sub {
+  font-size: 1rem;
+  color: #3b4234;
+  max-width: 48ch;
+  margin: 0 auto;
+}
+
+.meadow-ground {
+  background: #253019;
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 36px 28px;
+}
+
 /* Landing Page */
 .landing-grid {
   display: grid;
@@ -739,22 +795,6 @@ code {
   border: 1px solid var(--border);
   border-radius: 6px;
   background: #fafaf8;
-}
-
-.footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  padding: 16px 0;
-  margin-top: 40px;
-  font-size: 0.8rem;
-}
-
-.footer-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
 }
 
 @media (max-width: 768px) {

@@ -69,7 +69,7 @@ function renderAuthUI() {
 
   if (!currentUser) {
     navLinks.classList.add("hidden");
-    authArea.innerHTML = `<button class="btn btn-primary" onclick="openAuthModal()">Sign In</button>`;
+    authArea.innerHTML = "";
     return;
   }
 
@@ -867,4 +867,55 @@ async function adminUpdateOrder(orderId, field, value) {
   }
 }
 
+function initMeadowCanvas() {
+  const canvas = document.getElementById("meadowCanvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const hills = [
+    { color: "#b7c2ab", base: 0.62, amp: 22, freq: 0.0035, phase: 0.4 },
+    { color: "#a3b384", base: 0.68, amp: 26, freq: 0.0042, phase: 1.5 },
+    { color: "#93a964", base: 0.74, amp: 24, freq: 0.0038, phase: 2.7 },
+    { color: "#829a52", base: 0.80, amp: 22, freq: 0.0048, phase: 0.9 },
+    { color: "#6c8240", base: 0.86, amp: 18, freq: 0.0052, phase: 3.8 },
+    { color: "#253019", base: 0.92, amp: 14, freq: 0.0040, phase: 5.1 },
+  ];
+
+  let px = 0;
+  function draw() {
+    const w = canvas.width = canvas.offsetWidth * (window.devicePixelRatio || 1);
+    const h = canvas.height = canvas.offsetHeight * (window.devicePixelRatio || 1);
+    ctx.clearRect(0, 0, w, h);
+
+    const sky = ctx.createLinearGradient(0, 0, 0, h * 0.75);
+    sky.addColorStop(0, "#f4f4ef");
+    sky.addColorStop(1, "#e9ece3");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, w, h);
+
+    hills.forEach((hill, idx) => {
+      ctx.beginPath();
+      ctx.moveTo(0, h);
+      const yBase = h * hill.base;
+      const shift = px * (idx + 1) * 6;
+      for (let x = 0; x <= w; x += 6) {
+        const y = yBase - Math.sin((x + shift) * hill.freq + hill.phase) * hill.amp - Math.cos((x + shift) * hill.freq * 0.5) * (hill.amp * 0.45);
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(w, h);
+      ctx.closePath();
+      ctx.fillStyle = hill.color;
+      ctx.fill();
+    });
+  }
+
+  window.addEventListener("resize", draw);
+  canvas.parentElement.addEventListener("pointermove", (e) => {
+    const r = canvas.getBoundingClientRect();
+    px = ((e.clientX - r.left) / Math.max(1, r.width) - 0.5) * 2;
+    requestAnimationFrame(draw);
+  });
+  draw();
+}
+
 init();
+initMeadowCanvas();
