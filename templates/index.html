@@ -37,9 +37,7 @@
         <button class="btn btn-outline hidden" id="cartBtn" onclick="toggleCart(true)">
           Cart (<span id="cartCount">0</span>)
         </button>
-        <div id="authArea">
-          <button class="btn btn-primary" onclick="openAuthModal()">Sign In</button>
-        </div>
+        <div id="authArea"></div>
       </div>
     </div>
   </header>
@@ -47,8 +45,87 @@
   <main class="container main-content">
     <div id="toast" class="toast hidden"></div>
 
+    <!-- LANDING & LOGIN GATE VIEW (Meadow Rise Scenic Theme) -->
+    <section id="view-landing" class="view-section">
+      <div class="meadow-hero">
+        <canvas id="meadowCanvas" class="meadow-canvas" aria-hidden="true"></canvas>
+        <div class="meadow-hero-inner">
+          <h1 class="meadow-h">
+            Fresh harvests,<br />
+            <span class="meadow-serif">direct</span> from local farms.
+          </h1>
+          <p class="meadow-sub">
+            Connect directly with verified Odisha farmers. Browse live harvests, place multi-item orders in one transaction, and track payments transparently.
+          </p>
+        </div>
+      </div>
+
+      <div class="meadow-ground">
+        <div class="landing-grid">
+          <div class="landing-info">
+            <h2 style="font-size:1.35rem; font-weight:600; color:#eef1e6; margin-bottom:16px;">Built for Farmers, Buyers &amp; Admins</h2>
+            <div class="feature-list">
+              <div class="feature-item">
+                <div class="feature-dot" style="background:#95d5b2;"></div>
+                <div>
+                  <strong style="color:#eef1e6;">For Buyers &amp; Restaurants</strong>
+                  <div style="color:#a9b49c; font-size:0.9rem;">Browse in-stock produce, order in one click, and rate farm quality.</div>
+                </div>
+              </div>
+              <div class="feature-item">
+                <div class="feature-dot" style="background:#95d5b2;"></div>
+                <div>
+                  <strong style="color:#eef1e6;">For Farmers</strong>
+                  <div style="color:#a9b49c; font-size:0.9rem;">List harvests with organic certification, manage stock, and track earnings.</div>
+                </div>
+              </div>
+              <div class="feature-item">
+                <div class="feature-dot" style="background:#95d5b2;"></div>
+                <div>
+                  <strong style="color:#eef1e6;">For Admins</strong>
+                  <div style="color:#a9b49c; font-size:0.9rem;">Monitor SQL reporting views, district organic supply, and order/payment ledgers.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card landing-auth-card">
+            <div class="card-header">
+              <h2>Sign In to Continue</h2>
+            </div>
+            <div style="padding: 20px;">
+              <div class="tabs">
+                <button class="tab active" id="landTabLogin" onclick="setLandingAuthMode('login')">Sign In</button>
+                <button class="tab" id="landTabRegister" onclick="setLandingAuthMode('register')">Register</button>
+              </div>
+
+              <div class="role-pills">
+                <button class="pill active" data-land-role="buyer" onclick="setLandingAuthRole('buyer')">Buyer</button>
+                <button class="pill" data-land-role="farmer" onclick="setLandingAuthRole('farmer')">Farmer</button>
+                <button class="pill" data-land-role="admin" onclick="setLandingAuthRole('admin')">Admin</button>
+              </div>
+
+              <form id="landAuthForm" onsubmit="submitLandingAuth(event)">
+                <div id="landAuthFields"></div>
+                <button type="submit" class="btn btn-primary btn-full" style="margin-top: 12px;" id="landAuthSubmitBtn">Sign In</button>
+              </form>
+
+              <div class="demo-box">
+                <div class="demo-title">Quick Demo Accounts</div>
+                <div class="demo-actions">
+                  <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('buyer', '9111111111')">Green Leaf Restaurant (Buyer)</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('farmer', '9000000001')">Ramesh Behera (Farmer)</button>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('admin', 'admin123')">Admin</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- MARKETPLACE VIEW -->
-    <section id="view-marketplace" class="view-section">
+    <section id="view-marketplace" class="view-section hidden">
       <div class="hero-strip">
         <div>
           <h1>Fresh Produce, Direct from Local Farms</h1>
@@ -380,13 +457,6 @@
     </div>
   </div>
 
-  <footer class="footer">
-    <div class="container footer-inner">
-      <span>Local Farmers' Produce Marketplace · <code>farmers_db</code></span>
-      <span class="muted">NIST University · DBMS Mini-Project · Section AI/ML-B</span>
-    </div>
-  </footer>
-
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=3"></script>
 </body>
 </html>

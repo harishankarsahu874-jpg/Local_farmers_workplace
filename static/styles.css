@@ -254,6 +254,110 @@ code {
   color: var(--muted);
 }
 
+/* Meadow Rise Landing Hero & Ground */
+.meadow-hero {
+  position: relative;
+  min-height: 360px;
+  border-radius: var(--radius) var(--radius) 0 0;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 48px 20px 80px;
+  background: linear-gradient(180deg, #f4f4ef 0%, #e9ece3 100%);
+}
+
+.meadow-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.meadow-hero-inner {
+  position: relative;
+  z-index: 2;
+  max-width: 680px;
+}
+
+.meadow-h {
+  font-size: clamp(32px, 5vw, 56px);
+  font-weight: 500;
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: #11140d;
+  margin-bottom: 14px;
+}
+
+.meadow-serif {
+  font-family: Georgia, "Times New Roman", serif;
+  font-style: italic;
+  font-weight: 400;
+}
+
+.meadow-sub {
+  font-size: 1rem;
+  color: #3b4234;
+  max-width: 48ch;
+  margin: 0 auto;
+}
+
+.meadow-ground {
+  background: #253019;
+  border-radius: 0 0 var(--radius) var(--radius);
+  padding: 36px 28px;
+}
+
+/* Landing Page */
+.landing-grid {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 36px;
+  align-items: center;
+  padding: 24px 0;
+}
+
+.landing-title {
+  font-size: 2rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.feature-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feature-item {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.feature-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+  margin-top: 6px;
+  flex-shrink: 0;
+}
+
+.produce-img {
+  width: 100%;
+  height: 120px;
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+  display: block;
+}
+
 /* Hero Strip */
 .hero-strip {
   background: var(--surface);
@@ -693,24 +797,8 @@ code {
   background: #fafaf8;
 }
 
-.footer {
-  border-top: 1px solid var(--border);
-  background: var(--surface);
-  padding: 16px 0;
-  margin-top: 40px;
-  font-size: 0.8rem;
-}
-
-.footer-inner {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 @media (max-width: 768px) {
-  .filter-bar, .grid-2 {
+  .filter-bar, .grid-2, .landing-grid {
     grid-template-columns: 1fr;
   }
   .topbar-inner {
