@@ -47,8 +47,77 @@
   <main class="container main-content">
     <div id="toast" class="toast hidden"></div>
 
+    <!-- LANDING & LOGIN GATE VIEW -->
+    <section id="view-landing" class="view-section">
+      <div class="landing-grid">
+        <div class="landing-info">
+          <span class="badge badge-organic" style="display:inline-block; margin-bottom:12px;">DBMS Mini-Project · farmers_db</span>
+          <h1 class="landing-title">Direct Farm-to-Buyer Produce Marketplace</h1>
+          <p class="muted" style="font-size:1rem; margin-bottom:24px;">
+            Connect directly with verified local farmers across Odisha. Browse live harvests, place multi-item orders in a single atomic transaction, and track payments transparently.
+          </p>
+
+          <div class="feature-list">
+            <div class="feature-item">
+              <div class="feature-dot"></div>
+              <div>
+                <strong>For Buyers &amp; Restaurants</strong>
+                <div class="muted">Browse in-stock produce from <code>vw_available_produce</code>, order in one click, and rate quality.</div>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-dot"></div>
+              <div>
+                <strong>For Farmers</strong>
+                <div class="muted">List harvests with organic certification, manage stock, and track earnings via <code>vw_farmer_earnings</code>.</div>
+              </div>
+            </div>
+            <div class="feature-item">
+              <div class="feature-dot"></div>
+              <div>
+                <strong>For Admins</strong>
+                <div class="muted">Monitor SQL reporting views, district organic supply, and order/payment ledgers.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card landing-auth-card">
+          <div class="card-header">
+            <h2>Sign In to Continue</h2>
+          </div>
+          <div style="padding: 20px;">
+            <div class="tabs">
+              <button class="tab active" id="landTabLogin" onclick="setLandingAuthMode('login')">Sign In</button>
+              <button class="tab" id="landTabRegister" onclick="setLandingAuthMode('register')">Register</button>
+            </div>
+
+            <div class="role-pills">
+              <button class="pill active" data-land-role="buyer" onclick="setLandingAuthRole('buyer')">Buyer</button>
+              <button class="pill" data-land-role="farmer" onclick="setLandingAuthRole('farmer')">Farmer</button>
+              <button class="pill" data-land-role="admin" onclick="setLandingAuthRole('admin')">Admin</button>
+            </div>
+
+            <form id="landAuthForm" onsubmit="submitLandingAuth(event)">
+              <div id="landAuthFields"></div>
+              <button type="submit" class="btn btn-primary btn-full" style="margin-top: 12px;" id="landAuthSubmitBtn">Sign In</button>
+            </form>
+
+            <div class="demo-box">
+              <div class="demo-title">Quick Demo Accounts (Appendix C)</div>
+              <div class="demo-actions">
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('buyer', '9111111111')">Green Leaf Restaurant (Buyer)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('farmer', '9000000001')">Ramesh Behera (Farmer)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="quickLogin('admin', 'admin123')">Admin</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- MARKETPLACE VIEW -->
-    <section id="view-marketplace" class="view-section">
+    <section id="view-marketplace" class="view-section hidden">
       <div class="hero-strip">
         <div>
           <h1>Fresh Produce, Direct from Local Farms</h1>

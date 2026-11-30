@@ -27,7 +27,14 @@ async function api(url, options = {}) {
 async function init() {
   await loadCategories();
   await refreshMe();
-  await loadMarketplace();
+  renderLandingAuthFields();
+  if (currentUser) {
+    if (currentUser.role === "farmer") switchView("farmer-dash");
+    else if (currentUser.role === "admin") switchView("admin-reports");
+    else switchView("marketplace");
+  } else {
+    switchView("landing");
+  }
 }
 
 async function loadCategories() {
@@ -49,6 +56,7 @@ async function refreshMe() {
 
 function renderAuthUI() {
   const authArea = document.getElementById("authArea");
+  const navLinks = document.getElementById("navLinks");
   const navBuyer = document.getElementById("navBuyerOrders");
   const navFarmer = document.getElementById("navFarmerDash");
   const navAdmin = document.getElementById("navAdminReports");
@@ -60,10 +68,12 @@ function renderAuthUI() {
   cartBtn.classList.add("hidden");
 
   if (!currentUser) {
+    navLinks.classList.add("hidden");
     authArea.innerHTML = `<button class="btn btn-primary" onclick="openAuthModal()">Sign In</button>`;
     return;
   }
 
+  navLinks.classList.remove("hidden");
   authArea.innerHTML = `
     <div class="user-pill">
       <span class="role-tag">${currentUser.role}</span>
@@ -128,11 +138,25 @@ async function loadMarketplace() {
     return;
   }
 
+function getProduceImage(name) {
+  const n = (name || "").toLowerCase();
+  if (n.includes("tomato")) return "/static/images/tomato.svg";
+  if (n.includes("potato")) return "/static/images/potato.svg";
+  if (n.includes("mango")) return "/static/images/mango.svg";
+  if (n.includes("rice")) return "/static/images/rice.svg";
+  if (n.includes("brinjal")) return "/static/images/brinjal.svg";
+  if (n.includes("banana")) return "/static/images/banana.svg";
+  if (n.includes("milk")) return "/static/images/milk.svg";
+  if (n.includes("pea")) return "/static/images/peas.svg";
+  return "/static/images/default.svg";
+}
+
   grid.innerHTML = data.items
     .map(
       (item) => `
     <div class="produce-card">
       <div>
+        <img class="produce-img" src="${getProduceImage(item.produce)}" alt="${item.produce}" />
         <div class="produce-top">
           <div>
             <div class="produce-name">${item.produce}</div>
@@ -648,8 +672,115 @@ async function logout() {
   currentUser = null;
   cart = [];
   renderAuthUI();
-  switchView("marketplace");
+  switchView("landing");
   showToast("Signed out.");
+}
+
+// LANDING INLINE AUTH
+let landAuthMode = "login";
+let landAuthRole = "buyer";
+
+function setLandingAuthMode(mode) {
+  landAuthMode = mode;
+  document.getElementById("landTabLogin").classList.toggle("active", mode === "login");
+  document.getElementById("landTabRegister").classList.toggle("active", mode === "register");
+  document.getElementById("landAuthSubmitBtn").textContent = mode === "login" ? "Sign In" : "Create Account";
+  renderLandingAuthFields();
+}
+
+function setLandingAuthRole(role) {
+  landAuthRole = role;
+  document.querySelectorAll("[data-land-role]").forEach((p) => p.classList.toggle("active", p.dataset.landRole === role));
+  renderLandingAuthFields();
+}
+
+function renderLandingAuthFields() {
+  const box = document.getElementById("landAuthFields");
+  if (!box) return;
+  if (landAuthRole === "admin") {
+    box.innerHTML = `
+      <div>
+        <label class="field-label">Admin Passcode</label>
+        <input type="password" id="landAuthPasscode" class="input" required placeholder="admin123" />
+      </div>
+    `;
+    return;
+  }
+  if (landAuthMode === "login") {
+    box.innerHTML = `
+      <div>
+        <label class="field-label">Registered Phone Number</label>
+        <input type="text" id="landAuthPhone" class="input" required placeholder="e.g. 9000000001" />
+      </div>
+    `;
+    return;
+  }
+  if (landAuthRole === "farmer") {
+    box.innerHTML = `
+      <div class="stack-sm">
+        <div><label class="field-label">Full Name</label><input type="text" id="landRegName" class="input" required /></div>
+        <div><label class="field-label">Phone (UNIQUE)</label><input type="text" id="landRegPhone" class="input" required /></div>
+        <div><label class="field-label">Email (UNIQUE)</label><input type="email" id="landRegEmail" class="input" /></div>
+        <div class="grid-2">
+          <div><label class="field-label">Village</label><input type="text" id="landRegVillage" class="input" required /></div>
+          <div><label class="field-label">District</label><input type="text" id="landRegDistrict" class="input" required /></div>
+        </div>
+        <div><label class="field-label">Farm Size (Acres > 0)</label><input type="number" step="0.01" min="0.01" id="landRegFarmSize" class="input" required /></div>
+      </div>
+    `;
+  } else {
+    box.innerHTML = `
+      <div class="stack-sm">
+        <div><label class="field-label">Full Name / Business</label><input type="text" id="landRegName" class="input" required /></div>
+        <div><label class="field-label">Phone (UNIQUE)</label><input type="text" id="landRegPhone" class="input" required /></div>
+        <div><label class="field-label">Email (UNIQUE)</label><input type="email" id="landRegEmail" class="input" /></div>
+        <div><label class="field-label">Address</label><input type="text" id="landRegAddress" class="input" required /></div>
+        <div>
+          <label class="field-label">Buyer Type</label>
+          <select id="landRegBuyerType" class="input">
+            <option value="Individual">Individual</option>
+            <option value="Restaurant">Restaurant</option>
+            <option value="Retailer">Retailer</option>
+          </select>
+        </div>
+      </div>
+    `;
+  }
+}
+
+async function submitLandingAuth(e) {
+  e.preventDefault();
+  try {
+    if (landAuthMode === "login" || landAuthRole === "admin") {
+      const payload = { role: landAuthRole };
+      if (landAuthRole === "admin") payload.passcode = document.getElementById("landAuthPasscode").value;
+      else payload.phone = document.getElementById("landAuthPhone").value;
+      await api("/api/auth/login", { method: "POST", body: JSON.stringify(payload) });
+    } else {
+      const payload = {
+        role: landAuthRole,
+        name: document.getElementById("landRegName").value,
+        phone: document.getElementById("landRegPhone").value,
+        email: document.getElementById("landRegEmail").value,
+      };
+      if (landAuthRole === "farmer") {
+        payload.village = document.getElementById("landRegVillage").value;
+        payload.district = document.getElementById("landRegDistrict").value;
+        payload.farm_size_acres = parseFloat(document.getElementById("landRegFarmSize").value);
+      } else {
+        payload.address = document.getElementById("landRegAddress").value;
+        payload.buyer_type = document.getElementById("landRegBuyerType").value;
+      }
+      await api("/api/auth/register", { method: "POST", body: JSON.stringify(payload) });
+    }
+    await refreshMe();
+    showToast(`Signed in as ${currentUser.name}`);
+    if (currentUser.role === "farmer") switchView("farmer-dash");
+    else if (currentUser.role === "admin") switchView("admin-reports");
+    else switchView("marketplace");
+  } catch (err) {
+    showToast(err.message, true);
+  }
 }
 
 async function openProductDetailModal(item) {
